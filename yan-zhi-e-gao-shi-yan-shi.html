@@ -1,0 +1,1354 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>颜值恶搞实验室</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  :root{color-scheme:dark;--ink:#f4f4f2;--ink-dark:#141414;--muted:#a3a3a0;--muted2:#737370;
+    --bg:#101010;--card:#1a1a1a;--card2:#232323;--line:#303030;--accent:#ffd60a;--accent2:#ff3b30;
+    --ok:#30d158;--radius:14px}
+  html{scroll-behavior:smooth}
+  body{margin:0;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+    color:var(--ink);background:radial-gradient(circle at 12% -4%,#27251d 0,#151515 27%,var(--bg) 58%);
+    overflow-x:hidden;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+  button{font:inherit;cursor:pointer;min-height:44px}
+  button:disabled{opacity:.55;cursor:wait}
+  .wrap{position:relative;width:100%;max-width:1080px;min-width:0;margin:0 auto;padding:18px 14px 42px}
+  .layout{display:grid;gap:16px;min-width:0}
+  @media(min-width:920px){.layout{grid-template-columns:minmax(0,560px) minmax(300px,1fr);align-items:start}
+    .side{position:sticky;top:14px}}
+  .mast{padding:4px 2px 2px;max-width:560px}
+  .lab-sign{display:inline-flex;align-items:center;gap:8px;color:var(--muted);font-weight:600;
+    letter-spacing:.18em;font-size:12px;text-transform:uppercase;font-family:ui-monospace,Menlo,monospace}
+  .lab-sign i{width:9px;height:9px;border-radius:50%;background:var(--accent2);display:inline-block;
+    animation:blink 1.6s steps(1) infinite}
+  @keyframes blink{50%{opacity:.25}}
+  h1{margin:8px 0 6px;font-size:clamp(32px,8vw,44px);line-height:1.12;font-weight:800;letter-spacing:.01em}
+  h1 .hl{color:var(--accent)}
+  .tagline{margin:0;color:var(--muted);font-size:15px;line-height:1.65}
+  .daily{margin:16px 0 0;max-width:560px;background:rgba(28,28,28,.72);border:1px solid rgba(255,255,255,.1);
+    border-radius:var(--radius);padding:12px 14px;display:flex;gap:12px;align-items:center;justify-content:space-between}
+  .daily>div{min-width:0}.daily b{font-size:14px}.daily small{display:block;color:var(--muted);margin-top:3px;line-height:1.5;font-size:13px;overflow-wrap:anywhere}
+  .daily button{flex:none;background:var(--card2);color:var(--ink);border:1px solid var(--line);border-radius:10px;font-weight:600;padding:9px 13px}
+  .stage{background:rgba(26,26,26,.78);border:1px solid rgba(255,255,255,.1);border-radius:18px;padding:16px;position:relative;min-width:0;
+    box-shadow:0 24px 70px rgba(0,0,0,.25);backdrop-filter:blur(18px)}
+  .quick-upload{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(150px,.8fr);gap:10px;margin-top:16px;max-width:560px}
+  .quick-upload .file-label{display:flex;align-items:center;justify-content:center;gap:9px;border-radius:14px;min-height:58px;padding:14px 16px}
+  .quick-upload-main{background:linear-gradient(135deg,#ffe65b,var(--accent));color:var(--ink-dark);font-size:18px;font-weight:850;box-shadow:0 10px 26px rgba(255,214,10,.14)}
+  .quick-upload-cam{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);font-weight:700}
+  .quick-upload-note{grid-column:1/-1;color:var(--muted2);font-size:12px;padding-left:3px}
+  .upload-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+  .upload-bar .who{font-weight:700;font-size:15px}
+  .upload-bar .who small{display:block;color:var(--muted);font-weight:400;font-size:12px;margin-top:2px}
+  /* 关键：按钮本身就是文件输入框，手指直接点在 input 上，
+     不依赖 label 跳转或 JS 程序点击（App 内嵌页面里那两种都容易被拦） */
+  .file-label{position:relative;overflow:hidden;cursor:pointer;user-select:none}
+  .file-label input[type=file]{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;
+    opacity:0;cursor:pointer;font-size:120px}
+  .upload-mini{flex:none;background:var(--accent);color:var(--ink-dark);border-radius:999px;
+    font-weight:800;font-size:14px;padding:12px 18px;display:inline-flex;align-items:center;gap:7px;min-height:44px}
+  .upload-mini:active{transform:scale(.98)}
+  .drop{border:1.5px dashed #454545;border-radius:16px;background:#141414;min-height:330px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:28px 18px}
+  .drop.drag{border-color:var(--accent);background:#1d1c12}
+  .drop h2{margin:0;font-size:23px;font-weight:800}
+  .drop p{margin:0;color:var(--muted);line-height:1.65;font-size:14px}
+  .steps{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;color:var(--muted);font-size:13px}
+  .steps span{background:var(--card2);border:1px solid var(--line);border-radius:999px;padding:5px 11px}
+  .steps b{color:var(--accent);font-weight:800;margin-right:4px}
+  .upload-actions{display:grid;gap:10px;width:min(380px,100%);margin-top:4px}
+  .upload-main{display:flex;align-items:center;justify-content:center;gap:9px;background:var(--accent);color:var(--ink-dark);
+    border-radius:12px;font-weight:800;font-size:19px;padding:18px 16px;min-height:60px}
+  .upload-main:active{transform:scale(.985)}
+  .upload-cam{display:flex;align-items:center;justify-content:center;gap:9px;background:var(--card2);color:var(--ink);
+    border:1px solid var(--line);border-radius:12px;font-weight:600;font-size:16px;padding:14px 16px;min-height:52px}
+  .privacy{display:inline-flex;gap:7px;align-items:center;color:var(--muted);font-size:13px}
+  .privacy i{width:8px;height:8px;border-radius:50%;background:var(--ok);display:inline-block}
+  .demo-btn{background:none;border:0;color:var(--muted);font-size:14px;text-decoration:underline;text-underline-offset:4px;padding:6px}
+  .compare{position:relative;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#000;aspect-ratio:1}
+  .compare img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;user-select:none;-webkit-user-drag:none}
+  .compare .orig{clip-path:inset(0 50% 0 0)}
+  .compare .divider{position:absolute;top:0;bottom:0;left:50%;width:2px;background:#fff;transform:translateX(-50%);pointer-events:none}
+  .compare .handle{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:40px;height:40px;border-radius:50%;
+    background:rgba(20,20,20,.85);color:#fff;border:1px solid rgba(255,255,255,.5);display:grid;place-items:center;pointer-events:none;font-size:15px}
+  .cmp-label{position:absolute;top:10px;z-index:2;background:rgba(15,15,15,.72);color:#fff;font-weight:600;font-size:12px;
+    padding:5px 10px;border-radius:999px;pointer-events:none}
+  .cmp-label.l{left:10px}.cmp-label.r{right:10px}
+  .face-guide{position:absolute;left:50%;top:44%;width:52%;aspect-ratio:.86;transform:translate(-50%,-50%);
+    border:2px dashed rgba(255,214,10,.85);border-radius:50%;pointer-events:none;z-index:2}
+  .face-guide span{position:absolute;left:50%;bottom:-30px;transform:translateX(-50%);white-space:nowrap;
+    background:rgba(15,15,15,.8);color:var(--accent);font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px}
+  .cmp-range{width:100%;margin:10px 0 2px;accent-color:var(--accent);height:36px}
+  .cmp-hint{text-align:center;color:var(--muted2);font-size:13px;margin:0}
+  .hidden{display:none!important}
+  .crop-box{margin-top:12px;background:#141414;border:1px solid var(--line);border-radius:12px;padding:10px 14px 4px}
+  .crop-box b{font-size:14px}
+  .crop-box small{display:block;color:var(--muted);font-size:12px;margin-top:2px;line-height:1.5}
+  .crop-row{display:grid;grid-template-columns:64px 1fr;align-items:center;gap:10px;font-size:13px;color:var(--muted)}
+  .crop-row input{width:100%;accent-color:var(--accent);height:34px;margin:0}
+  .draw-btn{width:100%;margin-top:14px;border:0;border-radius:14px;padding:17px 12px;
+    background:var(--accent);color:var(--ink-dark);font-size:clamp(21px,5.6vw,26px);font-weight:800}
+  .draw-btn:active:not(:disabled){transform:scale(.99)}
+  .draw-btn small{display:block;font-size:13px;font-weight:600;opacity:.75;margin-top:4px}
+  .picker{margin-top:14px}
+  .picker b{font-size:14px}
+  .picker small{display:block;color:var(--muted);font-size:12px;margin:2px 0 9px}
+  .effect-tabs{display:flex;gap:7px;overflow-x:auto;padding:2px 0 9px;scrollbar-width:none}
+  .effect-tabs::-webkit-scrollbar{display:none}
+  .effect-tab{flex:none;min-height:44px;padding:8px 13px;border:1px solid var(--line);border-radius:999px;background:#181818;color:var(--muted);font-weight:700}
+  .effect-tab.on{background:var(--accent);color:var(--ink-dark);border-color:var(--accent)}
+  .effect-grid{display:flex;gap:8px;overflow-x:auto;flex-wrap:nowrap;padding:1px 1px 8px;scroll-snap-type:x proximity;scrollbar-width:thin}
+  .effect-grid::-webkit-scrollbar{height:5px}.effect-grid::-webkit-scrollbar-thumb{background:#494949;border-radius:99px}
+  .effect-chip{background:var(--card2);border:1px solid var(--line);color:var(--ink);border-radius:999px;
+    flex:none;padding:8px 14px;font-size:13px;font-weight:650;min-height:44px;scroll-snap-align:start}
+  .effect-chip[data-collected="true"]::after{content:"✓";display:inline-grid;place-items:center;margin-left:6px;width:16px;height:16px;border-radius:50%;background:var(--ok);color:#07180b;font-size:11px;font-weight:900;vertical-align:-2px}
+  .effect-chip.on[data-collected="true"]::after{background:var(--ink-dark);color:var(--accent)}
+  .effect-chip:active{transform:scale(.97)}
+  .effect-chip.on{background:var(--accent);color:var(--ink-dark);border-color:var(--accent)}
+  .controls{display:flex;gap:10px;align-items:stretch;margin-top:12px;flex-wrap:wrap}
+  .intensity{flex:1 1 200px;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:9px 13px}
+  .intensity label{font-weight:600;font-size:14px;display:flex;justify-content:space-between}
+  .intensity input{width:100%;accent-color:var(--accent);height:32px;margin:2px 0 0}
+  .lock-btn{flex:0 1 auto;background:var(--card2);color:var(--ink);border:1px solid var(--line);border-radius:12px;font-weight:600;padding:8px 14px}
+  .lock-btn.on{background:var(--accent);color:var(--ink-dark);border-color:var(--accent)}
+  .caption-row{display:flex;gap:9px;margin-top:12px}
+  .caption-row input[type=text]{flex:1;min-width:0;background:#141414;border:1px solid var(--line);border-radius:12px;
+    color:var(--ink);font:inherit;font-size:15px;padding:12px 14px;min-height:48px}
+  .caption-row input[type=text]::placeholder{color:var(--muted2)}
+  .caption-row button{flex:none;background:var(--card2);color:var(--ink);border:1px solid var(--line);
+    border-radius:12px;font-weight:600;padding:8px 14px}
+  .result{margin-top:16px;border-top:1px solid var(--line);padding-top:16px}
+  .style-line{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .style-badge{width:48px;height:48px;flex:none;border:1px solid var(--line);border-radius:12px;background:var(--accent);
+    display:grid;place-items:center;font-size:20px;font-weight:800;color:var(--ink-dark)}
+  .style-line h3{margin:0;font-size:21px;font-weight:800}
+  .style-line p{margin:3px 0 0;color:var(--muted);font-size:13px;line-height:1.5}
+  .chips{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
+  .chip{background:var(--card2);border:1px solid var(--line);color:var(--muted);border-radius:999px;padding:5px 11px;font-size:13px}
+  .chip.extra{color:var(--ink)}
+  .roast{margin:14px 0 0;background:#141414;border:1px solid var(--line);border-radius:12px;padding:14px 16px;font-size:16px;line-height:1.65}
+  .scores{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}
+  .score{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+  .score .top{display:flex;justify-content:space-between;font-size:13px;color:var(--muted)}
+  .score .num{font-size:19px;color:var(--ink);font-weight:800;font-family:ui-monospace,Menlo,monospace}
+  .bar{height:6px;border-radius:99px;overflow:hidden;background:#383838;margin-top:7px}
+  .bar i{display:block;height:100%;width:0;border-radius:99px;transition:width .7s ease}
+  .actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+  .act{border:1px solid var(--line);border-radius:12px;font-weight:600;font-size:15px;padding:13px 8px;background:var(--card2);color:var(--ink);
+    display:flex;align-items:center;justify-content:center;text-align:center;min-height:50px}
+  .act:active{transform:scale(.985)}
+  .act.primary{background:var(--accent);color:var(--ink-dark);border-color:var(--accent);font-weight:800}
+  .act.save{background:#fff;color:var(--ink-dark);border-color:#fff;font-weight:800}
+  .act.wide{grid-column:1/-1}
+  .panel{background:rgba(26,26,26,.72);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:18px;min-width:0;
+    box-shadow:0 18px 48px rgba(0,0,0,.2);backdrop-filter:blur(16px)}
+  .panel h2{margin:0 0 4px;font-size:19px;font-weight:800}
+  .panel .sub{margin:0 0 12px;color:var(--muted);font-size:13px;line-height:1.6}
+  .combo{display:flex;align-items:center;gap:14px;background:#141414;border:1px solid var(--line);border-radius:12px;padding:13px 15px}
+  .combo .n{font-size:36px;font-weight:800;line-height:1;min-width:50px;text-align:center;color:var(--accent);
+    font-family:ui-monospace,Menlo,monospace}
+  .combo b{font-size:16px}.combo small{display:block;color:var(--muted);margin-top:3px;line-height:1.5;font-size:13px}
+  .badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:9px;margin-top:12px}
+  .badge{border:1px solid var(--line);border-radius:12px;padding:11px 6px;text-align:center;background:#151515;color:var(--muted2)}
+  .badge .ic{width:40px;height:40px;margin:0 auto 6px;border:1px solid var(--line);border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:16px;background:var(--card2)}
+  .badge b{display:block;font-size:13px;color:inherit;font-weight:600}
+  .badge small{font-size:11px;line-height:1.4;display:block;margin-top:2px}
+  .badge.got{color:var(--ink);border-color:#5c5210}.badge.got .ic{background:var(--accent);color:var(--ink-dark);border-color:var(--accent)}
+  .collection{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+  @media(max-width:420px){.collection{grid-template-columns:repeat(3,1fr)}}
+  .cell{border:1px solid var(--line);border-radius:11px;padding:9px 3px;text-align:center;background:#151515;color:var(--muted2)}
+  .cell .ic{font-size:19px;font-weight:800;line-height:1.2}
+  .cell small{display:block;font-size:11px;line-height:1.35;margin-top:2px}
+  .cell.got{background:var(--card2);color:var(--ink)}
+  .duel-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .duel-grid figure{margin:0}
+  .duel-grid img{width:100%;aspect-ratio:1;object-fit:cover;border:1px solid var(--line);border-radius:12px;display:block}
+  .duel-grid figcaption{text-align:center;font-weight:600;margin-top:7px;font-size:14px}
+  .vote-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+  .nine-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+  .nine-grid figure{margin:0;position:relative}
+  .nine-grid img{width:100%;aspect-ratio:1;object-fit:cover;border:1px solid var(--line);border-radius:10px;display:block}
+  .nine-grid figcaption{position:absolute;left:5px;bottom:5px;background:rgba(15,15,15,.8);color:#fff;font-size:11px;padding:3px 8px;border-radius:99px}
+  details.panel summary{font-weight:600;font-size:16px;cursor:pointer;min-height:36px;display:flex;align-items:center}
+  details.panel ul{margin:8px 0 2px;padding-left:20px;line-height:1.75;font-size:14px;color:var(--muted)}
+  .foot{text-align:center;color:var(--muted2);font-size:13px;margin-top:20px;line-height:1.7}
+  .overlay{position:fixed;inset:0;background:rgba(10,10,10,.85);z-index:50;display:grid;place-items:center;padding:20px}
+  .blind-card{width:min(300px,88vw);aspect-ratio:.85;background:var(--card);border:2px solid var(--accent);border-radius:18px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:22px;
+    animation:shake .18s ease-in-out infinite alternate}
+  @keyframes shake{from{transform:rotate(-2deg)}to{transform:rotate(2deg) scale(1.02)}}
+  .blind-card .q{width:84px;height:84px;border:1px solid var(--line);border-radius:50%;background:var(--accent);
+    color:var(--ink-dark);display:grid;place-items:center;font-size:42px;font-weight:800}
+  .blind-card b{font-size:23px;font-weight:800}
+  .blind-card span{color:var(--muted);font-size:14px}
+  .toast{position:fixed;left:50%;bottom:calc(22px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    transform:translate(-50%,90px);z-index:60;background:#fff;color:var(--ink-dark);border-radius:12px;
+    padding:12px 18px;font-weight:700;text-align:center;max-width:90vw;box-shadow:0 12px 34px rgba(0,0,0,.5);
+    transition:transform .3s ease;pointer-events:none;font-size:14px}
+  .toast.show{transform:translate(-50%,0)}
+  .toast .gold{color:#8a6d00}
+  .achievement-pop{position:fixed;left:50%;top:calc(18px + env(safe-area-inset-top,0px));z-index:70;width:min(360px,calc(100vw - 28px));
+    transform:translate(-50%,-140%);opacity:0;pointer-events:none;background:linear-gradient(135deg,#272410,#191919 62%);
+    border:1px solid rgba(255,214,10,.55);border-radius:16px;padding:13px 16px;display:flex;align-items:center;gap:12px;
+    box-shadow:0 16px 44px rgba(0,0,0,.5);transition:transform .42s cubic-bezier(.2,.9,.2,1),opacity .28s ease}
+  .achievement-pop.show{transform:translate(-50%,0);opacity:1}
+  .achievement-pop .mark{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:var(--ink-dark);font-weight:900;font-size:18px;flex:none}
+  .achievement-pop b{display:block;font-size:14px}.achievement-pop small{display:block;color:var(--muted);margin-top:3px;line-height:1.4}
+  .draw-btn,.act,.upload-main,.upload-cam,.quick-upload .file-label,.effect-tab,.lock-btn,.caption-row button{transition:transform .16s ease,box-shadow .16s ease,background .2s ease}
+  .draw-btn:hover,.act:hover,.upload-main:hover,.quick-upload .file-label:hover{box-shadow:0 10px 25px rgba(0,0,0,.22)}
+  .draw-btn:active:not(:disabled),.act:active,.upload-main:active,.upload-cam:active,.quick-upload .file-label:active,.effect-tab:active{transform:scale(.975)}
+  .blind-card{animation:blindShake .22s ease-in-out infinite alternate,blindFloat 1.8s ease-in-out infinite!important}
+  @keyframes blindShake{from{transform:rotate(-2deg) translateY(0)}to{transform:rotate(2deg) scale(1.025) translateY(-4px)}}
+  @keyframes blindFloat{50%{box-shadow:0 18px 58px rgba(255,214,10,.13)}}
+  .combo .n.bump{animation:numberBump .42s cubic-bezier(.2,.9,.2,1)}
+  @keyframes numberBump{50%{transform:scale(1.25);color:#fff}}
+  @media(max-width:420px){.quick-upload{grid-template-columns:1fr 1fr}.quick-upload .file-label{font-size:14px;padding:12px 8px}}
+  @media(max-width:390px){.wrap{padding-left:12px;padding-right:12px}.stage{padding:12px}.daily{padding:10px}.daily button{padding-left:10px;padding-right:10px}.quick-upload .file-label{min-width:0}.upload-bar .who{min-width:0}}
+  @media(prefers-reduced-motion:reduce){.blind-card,.lab-sign i{animation:none}.bar i{transition:none}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="mast">
+    <span class="lab-sign"><i></i>Rec · Photo Booth</span>
+    <h1>颜值<span class="hl">恶搞</span>实验室</h1>
+    <p class="tagline">上传你的真人照片，直接扭曲、镜像、拉长、怼脸——不是卡通贴纸。抽中什么，全看命。</p>
+    <div class="quick-upload" id="quickUpload" aria-label="快速上传照片">
+      <label class="file-label quick-upload-main" id="quickAlbum">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4.5-4.5L6 21"/></svg>
+        选择照片，马上开玩
+        <input class="js-file" type="file" accept="image/*,.jpg,.jpeg,.png,.webp,.heic,.heif" aria-label="选择照片，马上开玩">
+      </label>
+      <label class="file-label quick-upload-cam">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+        拍自拍
+        <input class="js-file" type="file" accept="image/*" capture="user" aria-label="拍一张自拍">
+      </label>
+      <span class="quick-upload-note">本地处理 · 不上传照片 · 选完会自动跳到工作区</span>
+    </div>
+    <div class="daily">
+      <div><b id="dailyTitle">今日挑战</b><small id="dailyText">加载中…</small></div>
+      <button id="dailyBtn" type="button">挑战今日主题</button>
+    </div>
+  </header>
+
+  <div class="layout" style="margin-top:16px">
+    <main>
+      <section class="stage" aria-label="恶搞舞台">
+        <div class="upload-bar">
+          <div class="who">我的照片<small id="photoState">还没有上传，点右边黄色按钮选一张</small></div>
+          <label class="upload-mini file-label"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4.5-4.5L6 21"/></svg>上传照片<input class="js-file" type="file" accept="image/*,.jpg,.jpeg,.png,.webp,.heic,.heif" aria-label="上传照片"></label>
+        </div>
+        <div id="dropZone" class="drop">
+          <h2>点下面，选你的照片</h2>
+          <div class="steps"><span><b>1</b>选照片</span><span><b>2</b>抽盲盒</span><span><b>3</b>保存发出去</span></div>
+          <div class="upload-actions">
+            <label class="upload-main file-label"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4.5-4.5L6 21"/></svg>从相册选照片<input id="fileInput" class="js-file" type="file" accept="image/*,.jpg,.jpeg,.png,.webp,.heic,.heif" aria-label="从相册选择照片"></label>
+            <label class="upload-cam file-label"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>拍一张自拍<input class="js-file" type="file" accept="image/*" capture="user" aria-label="拍一张自拍"></label>
+          </div>
+          <p>正脸、近一点，脸占画面越大越好笑。<br>电脑上可以拖图片进来，或者直接 Ctrl+V 粘贴。</p>
+          <span class="privacy"><i></i>照片只在这台设备上处理，不上传服务器</span>
+          <button id="demoBtn" class="demo-btn" type="button">暂时没照片，先拿示例图试手</button>
+        </div>
+
+        <div id="compareBox" class="hidden">
+          <div class="compare" id="compare">
+            <img id="resultImg" alt="恶搞结果图">
+            <img id="origImg" class="orig" alt="原图">
+            <span class="cmp-label l">原图</span><span class="cmp-label r" id="resultLabel">待抽取</span>
+            <div class="face-guide" id="faceGuide"><span>把脸对准这个圈</span></div>
+            <div class="divider" id="cmpDivider"></div><div class="handle" id="cmpHandle">↔</div>
+          </div>
+          <input id="cmpRange" class="cmp-range" type="range" min="0" max="100" value="50" aria-label="左右滑动对比原图和恶搞图">
+          <p class="cmp-hint">拖动滑杆，左右对比原图和恶搞图</p>
+          <div class="crop-box">
+            <b>脸没对准？调一下</b>
+            <small>所有效果都冲着画面中间的脸来，脸越居中、越大，越好笑。</small>
+            <div class="crop-row"><span>放大</span><input id="cropZoom" type="range" min="100" max="260" value="100" aria-label="放大照片"></div>
+            <div class="crop-row"><span>左右移</span><input id="cropX" type="range" min="-60" max="60" value="0" aria-label="左右移动照片"></div>
+            <div class="crop-row"><span>上下移</span><input id="cropY" type="range" min="-60" max="60" value="0" aria-label="上下移动照片"></div>
+          </div>
+        </div>
+
+        <button id="drawBtn" class="draw-btn" type="button">抽一个恶搞盲盒
+          <small>30+ 种真人照片效果随机抽，抽中什么全看命</small>
+        </button>
+
+        <div class="picker">
+          <b>或者直接挑一个效果</b>
+          <small>不用等盲盒，点哪个来哪个 · 左右滑动分类和效果</small>
+          <div class="effect-tabs" id="effectTabs" aria-label="效果分类"></div>
+          <div class="effect-grid" id="effectGrid"></div>
+        </div>
+
+        <div class="controls">
+          <div class="intensity">
+            <label for="intensity">恶搞强度 <span id="intensityVal">70%</span></label>
+            <input id="intensity" type="range" min="20" max="100" value="70">
+          </div>
+          <button id="lockBtn" class="lock-btn" type="button" aria-pressed="false">锁定效果：关</button>
+        </div>
+
+        <div class="caption-row">
+          <input id="captionInput" type="text" maxlength="24" placeholder="给这张图配一句话（可选）" aria-label="配文">
+          <button id="captionRandom" type="button">随机配文</button>
+        </div>
+
+        <div id="resultBox" class="result hidden">
+          <div class="style-line">
+            <div class="style-badge" id="styleBadge">?</div>
+            <div><h3 id="styleName">—</h3><p id="styleDesc">—</p></div>
+          </div>
+          <div class="chips" id="chips"></div>
+          <p class="roast" id="roast">—</p>
+          <div class="scores" id="scores"></div>
+          <div class="actions">
+            <button class="act primary" id="againBtn" type="button">再抽一次</button>
+            <button class="act" id="beautyBtn" type="button">美化一下 · 反差对决</button>
+            <button class="act" id="nineBtn" type="button">九宫格挑战</button>
+            <button class="act save" id="saveBtn" type="button">保存对比图</button>
+            <button class="act" id="copyBtn" type="button">复制分享文案</button>
+            <label class="act file-label">换一张照片<input class="js-file" type="file" accept="image/*,.jpg,.jpeg,.png,.webp,.heic,.heif" aria-label="换一张照片"></label>
+          </div>
+        </div>
+        <div class="actions hidden" id="preActions">
+          <label class="act wide file-label">换一张照片<input class="js-file" type="file" accept="image/*,.jpg,.jpeg,.png,.webp,.heic,.heif" aria-label="换一张照片"></label>
+        </div>
+      </section>
+
+      <section class="panel hidden" id="duelPanel" style="margin-top:16px" aria-label="反差对决">
+        <h2>反差对决：哪个更像我？</h2>
+        <p class="sub" id="duelSub">左边恶搞版，右边美化版。选一个，实验室只记票不评判。</p>
+        <div class="duel-grid">
+          <figure><img id="duelSpoof" alt="恶搞版"><figcaption>恶搞版</figcaption></figure>
+          <figure><img id="duelBeauty" alt="美化版"><figcaption id="beautyName">美化版</figcaption></figure>
+        </div>
+        <div class="vote-row">
+          <button class="act" id="voteSpoof" type="button">恶搞版更像我</button>
+          <button class="act" id="voteBeauty" type="button">美化版更像我</button>
+        </div>
+        <p class="sub" id="duelResult" style="margin:12px 0 0"></p>
+      </section>
+
+      <section class="panel hidden" id="ninePanel" style="margin-top:16px" aria-label="九宫格挑战">
+        <h2>九宫格挑战</h2>
+        <p class="sub">一次抽满 9 种不同效果，拼成一张图发出去，朋友圈直接裂开。</p>
+        <div class="nine-grid" id="nineGrid"></div>
+        <div class="actions">
+          <button class="act primary" id="nineAgain" type="button">重新抽九宫格</button>
+          <button class="act save" id="nineSave" type="button">保存九宫格 PNG</button>
+        </div>
+      </section>
+    </main>
+
+    <aside class="side" style="display:grid;gap:16px">
+      <section class="panel" aria-label="连击和成就">
+        <h2>连击与成就</h2>
+        <p class="sub">连续抽不同效果、连续保存、连续换照片，都会涨连击。</p>
+        <div class="combo">
+          <div class="n" id="comboN">0</div>
+          <div><b id="comboTitle">实验室待机中</b><small id="comboHint">先上传照片，抽第一个盲盒点火。</small></div>
+        </div>
+        <div class="badges" id="badges"></div>
+      </section>
+
+      <section class="panel" aria-label="效果收集册">
+        <h2>效果收集册 <span id="collectCount" style="color:var(--muted)">0 / 33</span></h2>
+        <p class="sub">原有 18 种真人扭曲已保留，新增 15 种像素重构玩法。</p>
+        <div class="collection" id="collection"></div>
+      </section>
+
+      <details class="panel">
+        <summary>上传不了？看这里</summary>
+        <ul>
+          <li>直接点黄色大按钮选照片，不要长按。</li>
+          <li>照片选了却没反应：换一张 JPG 或 PNG 再试，有些 HEIC 原图在电脑浏览器里读不出来，手机相册里分享/导出成 JPG 就行。</li>
+          <li>脸不在画面中间：上传后用「放大 / 左右移 / 上下移」把脸对准黄圈，效果立刻不一样。</li>
+          <li>照片只在这台设备上处理，不上传、不保存、不做人脸识别；评分纯属娱乐。</li>
+        </ul>
+      </details>
+    </aside>
+  </div>
+
+  <p class="foot">照片仅在本机处理，不会上传 · 评分纯属娱乐<br>颜值恶搞实验室</p>
+</div>
+
+<div id="overlay" class="overlay hidden" role="status" aria-label="正在抽盲盒">
+  <div class="blind-card"><div class="q">?</div><b id="blindName">抽取中…</b><span>盲盒正在摇晃，别眨眼</span></div>
+</div>
+<div id="toast" class="toast" role="status"></div>
+<div id="achievementPop" class="achievement-pop" role="status" aria-live="polite">
+  <div class="mark">成</div><div><b id="achievementName">成就解锁</b><small id="achievementDesc">继续实验，收集更多效果。</small></div>
+</div>
+
+<script>
+"use strict";
+/* ============ 数据：33 种真人照片效果（扭曲/镜像/场景，不是卡通贴纸） ============ */
+var STYLES=[
+ {id:"swirl",name:"旋涡脸",icon:"旋",desc:"整张脸被卷进旋涡，五官跟着转圈",category:"distort"},
+ {id:"bulge",name:"大脸膨胀",icon:"膨",desc:"脸在画面中间膨胀，怼到镜头上",category:"distort"},
+ {id:"pinch",name:"小脸收缩",icon:"缩",desc:"脸被捏成一小团，周围全是背景",category:"distort"},
+ {id:"wave",name:"波浪脸",icon:"浪",desc:"像隔着毛玻璃看你，整个人在晃",category:"distort"},
+ {id:"mirrorL",name:"左脸镜像",icon:"左",desc:"两张左脸拼一起，看看你有多不对称",category:"distort"},
+ {id:"mirrorR",name:"右脸镜像",icon:"右",desc:"两张右脸拼一起，和左脸版完全两个人",category:"distort"},
+ {id:"stretchV",name:"拉长脸",icon:"长",desc:"脸被纵向拉长，脖子直接消失",category:"distort"},
+ {id:"squash",name:"压扁脸",icon:"扁",desc:"脸被横向压扁，宽屏变窄屏",category:"distort"},
+ {id:"fisheye",name:"鱼眼怼脸",icon:"鱼",desc:"广角怼脸拍，鼻子大到占半屏",category:"distort"},
+ {id:"kaleido",name:"万花筒脸",icon:"筒",desc:"一张脸复制四份，对称到诡异",category:"distort"},
+ {id:"drunk",name:"醉酒重影",icon:"醉",desc:"喝多了看谁都重影，今晚你就是那个谁",category:"distort"},
+ {id:"glitch",name:"信号故障",icon:"障",desc:"画面撕裂错位，像老电视没信号",category:"filter"},
+ {id:"thermal",name:"热成像",icon:"热",desc:"体温被拍出来了，脸红藏不住",category:"filter"},
+ {id:"xray",name:"X光片",icon:"光",desc:"负片效果，半夜看有点吓人",category:"filter"},
+ {id:"pop",name:"波普海报",icon:"普",desc:"高饱和色块化，贴墙上就是海报",category:"filter"},
+ {id:"cctv",name:"监控画面",icon:"监",desc:"CAM 01 正在录制，你的一举一动",category:"scene"},
+ {id:"wanted",name:"通缉令",icon:"缉",desc:"重金悬赏，罪名已经给你想好了",category:"scene"},
+ {id:"news",name:"新闻直播",icon:"播",desc:"突发新闻，本人颜值引发围观",category:"scene"},
+ {id:"wave2",name:"哈哈镜波浪",icon:"哈",desc:"像挤进游乐园哈哈镜，五官一格一格地晃",category:"distort"},
+ {id:"vortex",name:"漩涡加强",icon:"涡",desc:"脸被吸进黑洞，鼻子和眼睛开始绕轨道",category:"distort"},
+ {id:"mosaic",name:"像素马赛克脸",icon:"格",desc:"把脸拆成一块块高清像素，越看越像游戏存档",category:"filter"},
+ {id:"oil",name:"梵高笔触",icon:"梵",desc:"照片被重构成旋转笔触，发型直接进入画展",category:"filter"},
+ {id:"sketch",name:"素描铅笔画",icon:"铅",desc:"真实照片变成密集铅笔线，像被老师抓去画像",category:"filter"},
+ {id:"halftone",name:"漫画网点",icon:"点",desc:"脸被报纸网点重印，主角光环变成印刷误差",category:"filter"},
+ {id:"negative",name:"负片X光2.0",icon:"负",desc:"颜色全部倒转，像从暗房里冲出一张怪照片",category:"filter"},
+ {id:"splitFace",name:"左右拼脸",icon:"拼",desc:"左边和右边错位拼接，双倍本人各自发挥",category:"distort"},
+ {id:"upside",name:"上下颠倒拼",icon:"倒",desc:"上半张脸和倒过来的下半张脸碰头了",category:"distort"},
+ {id:"vintage",name:"老照片泛黄",icon:"旧",desc:"一秒穿越到旧相册，还有划痕和褪色颗粒",category:"filter"},
+ {id:"rgb2",name:"赛博故障RGB",icon:"RGB",desc:"红绿蓝三层各走各的，像颜值被信号切片",category:"filter"},
+ {id:"thermal2",name:"热成像2.0",icon:"焰",desc:"热力图加等高线，脸热不热一眼就被实验室发现",category:"filter"},
+ {id:"nightVision",name:"监控夜视",icon:"夜",desc:"绿屏、扫描线、右上角时间戳，今晚你在值班",category:"scene"},
+ {id:"idBlue",name:"证件照蓝底",icon:"证",desc:"自动套进蓝底证件框，表情严肃得像要办大事",category:"scene"},
+ {id:"meme",name:"表情包大字版",icon:"梗",desc:"照片上压一行大字，今天的嘴替已经安排上了",category:"meme"}
+];
+var EXTRAS=[
+ {id:"stamp",name:"红色印章"},{id:"timestamp",name:"时间戳"},{id:"vignette",name:"暗角"},
+ {id:"flash",name:"闪光灯过曝"},{id:"film",name:"胶片边框"},{id:"captionbar",name:"表情包字幕"},
+ {id:"sunglasses",name:"黑框墨镜"},{id:"rating",name:"搞笑评级牌"}
+];
+var ROASTS=[
+ "实验室鉴定完毕：这张脸今天不适合走偶像路线，适合走快乐路线。",
+ "偶像包袱已卸货，快乐指数当场爆表。",
+ "这不是翻车，这是实验室的最新科研成果。",
+ "朋友看了沉默，家人看了大笑，本人看了想再抽一次。",
+ "建议把这张设成头像，聊天氛围立刻变好。",
+ "这张图发出去，点赞可能没有，笑声一定管够。",
+ "五官开会讨论后决定：今天集体放飞自我。",
+ "恭喜解锁新皮肤，稀有度：朋友圈限定。",
+ "脸还是那张脸，气质已经换了个宇宙。",
+ "今日运势：宜发朋友圈，忌假装高冷。",
+ "这张图唯一的缺点是太好笑了。",
+ "别删！这张以后就是传家宝级别的表情包。",
+ "看到这张图的人，今天都会多笑一次。",
+ "左右脸镜像都试试，你会发现自己是两个人。",
+ "强度拉满再抽一次，那才是完全体。",
+ "配一句字幕再保存，杀伤力翻倍。"
+];
+var CAPTIONS=["就这？","我裂开了","离谱","救命","哈哈哈哈","本人已笑晕","这谁啊","别问，问就是帅","今日份快乐","笑不活了","抽象派大师","朋友圈限定"];
+var CRIMES=["罪名：帅得太过分","罪名：偷吃同事外卖","罪名：笑声扰民","罪名：颜值超标未申报","罪名：把天聊死三次","罪名：抢了最后一块肉"];
+var HEADLINES=["突发：本人颜值引发围观","现场直击：这张脸不简单","快讯：快乐指数创新高","独家：当事人表示很无辜","突发：朋友圈已被此图刷屏"];
+var BEAUTIES=[
+ {name:"清透光感版",filter:"brightness(1.12) contrast(1.05) saturate(1.12)"},
+ {name:"柔焦氛围版",filter:"brightness(1.1) saturate(1.18) contrast(.96)"},
+ {name:"元气版",filter:"brightness(1.14) saturate(1.14) contrast(1.02)"}
+];
+var ACHIEVEMENTS=[
+ {id:"first",icon:"盒",name:"盲盒初体验",desc:"抽第一次盲盒"},
+ {id:"collector",icon:"集",name:"效果收集家",desc:"收集 6 种效果"},
+ {id:"saver",icon:"图",name:"对比图大师",desc:"保存 2 次对比图"},
+ {id:"combo",icon:"连",name:"连击王",desc:"连击达到 5"},
+ {id:"social",icon:"死",name:"社死制造机",desc:"抽满 10 次或社死指数 90+"},
+ {id:"daily",icon:"日",name:"今日挑战达成",desc:"抽中今日主题效果"}
+];
+var RARE_STYLE_IDS={wave2:true,vortex:true,oil:true,halftone:true,thermal2:true,nightVision:true,idBlue:true,meme:true};
+
+/* ============ 状态（仅内存，不保存照片） ============ */
+var S={
+  raw:null, rawW:0, rawH:0, source:null, origURL:"", resultURL:"",
+  style:null, extras:[], roast:"", scores:null, caption:"",
+  seed:1, locked:false, intensity:70, drawing:false,
+  zoom:1, panX:0, panY:0,
+  draws:0, saves:0, photos:0, combo:0, recent:[], collected:{}, badges:{},
+  beautyIdx:0, beautyURL:"", votes:{spoof:0,beauty:0}, nine:[]
+};
+function $(id){return document.getElementById(id)}
+function mulberry(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;var t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function pick(arr,rng){return arr[Math.floor((rng||Math.random)()*arr.length)]}
+var toastTimer=null;
+function toast(html){var t=$("toast");t.innerHTML=html;t.classList.add("show");
+  clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.classList.remove("show")},2600)}
+function dateStamp(){var d=new Date(),p=function(n){return n<10?"0"+n:n};return d.getFullYear()+""+p(d.getMonth()+1)+p(d.getDate())}
+function safeFilename(name){return String(name||"结果").replace(/[\\/:*?"<>|]/g,"-")}
+
+var today=new Date();
+var dateSeed=today.getFullYear()*10000+(today.getMonth()+1)*100+today.getDate();
+var dailyStyle=STYLES[Math.floor(mulberry(dateSeed)()*STYLES.length)];
+$("dailyTitle").textContent="今日挑战 · "+(today.getMonth()+1)+"月"+today.getDate()+"日";
+$("dailyText").textContent="今天必须抽中「"+dailyStyle.name+"」——"+dailyStyle.desc+"。抽中解锁徽章。";
+
+/* ============ Canvas 工具（720 坐标系，脸在画面中间） ============ */
+var W=720, CX=360, CY=330;
+var EXPORT_W=Math.max(1080,Math.min(1536,Math.round(1080*(window.devicePixelRatio||1))));
+function newCanvas(size){var c=document.createElement("canvas");c.width=c.height=size;return c}
+function highQuality(ctx){ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality="high";return ctx}
+function exportCanvas(canvas){
+  if(canvas.width===EXPORT_W)return canvas;
+  var out=newCanvas(EXPORT_W),ctx=highQuality(out.getContext("2d"));
+  ctx.drawImage(canvas,0,0,EXPORT_W,EXPORT_W); return out;
+}
+function canvasURL(canvas,type,quality){return exportCanvas(canvas).toDataURL(type||"image/png",quality)}
+function base(ctx,filter){
+  highQuality(ctx); ctx.save(); if(filter)ctx.filter=filter;
+  ctx.drawImage(S.source,0,0,W,W); ctx.restore();
+}
+function bigText(ctx,text,x,y,size,fill,stroke,rot){
+  ctx.save(); ctx.translate(x,y); if(rot)ctx.rotate(rot);
+  ctx.font="900 "+size+"px 'PingFang SC','Microsoft YaHei',sans-serif";
+  ctx.textAlign="center"; ctx.textBaseline="middle";
+  if(stroke){ctx.lineWidth=Math.max(2,size/14);ctx.strokeStyle=stroke;ctx.lineJoin="round";ctx.strokeText(text,0,0)}
+  ctx.fillStyle=fill; ctx.fillText(text,0,0); ctx.restore();
+}
+function stampText(ctx,text,x,y,size,rot){
+  ctx.save(); ctx.translate(x,y); ctx.rotate(rot||-.18);
+  ctx.font="900 "+size+"px 'PingFang SC','Microsoft YaHei',sans-serif";
+  var w=ctx.measureText(text).width+36,h=size+30;
+  ctx.strokeStyle="#d81e06"; ctx.lineWidth=6; ctx.globalAlpha=.92;
+  ctx.beginPath(); ctx.roundRect(-w/2,-h/2,w,h,10); ctx.stroke();
+  ctx.fillStyle="#d81e06"; ctx.textAlign="center"; ctx.textBaseline="middle";
+  ctx.fillText(text,0,2); ctx.restore();
+}
+function timeStr(){
+  var d=new Date(),p=function(n){return (n<10?"0":"")+n};
+  return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+" "+
+    p(d.getHours())+":"+p(d.getMinutes())+":"+p(d.getSeconds());
+}
+
+/* 像素级扭曲：map(x,y) 返回采样坐标 [sx,sy]，双线性采样。
+   这是和卡通贴纸的根本区别——扭的是照片本身。 */
+var srcDataCache=null;
+function srcData(){
+  if(!srcDataCache)srcDataCache=S.source.getContext("2d").getImageData(0,0,W,W);
+  return srcDataCache;
+}
+function warp(map){
+  var src=srcData(),sd=src.data;
+  var out=new ImageData(W,W),od=out.data;
+  for(var y=0;y<W;y++){
+    for(var x=0;x<W;x++){
+      var p=map(x,y),sx=p[0],sy=p[1];
+      if(sx<0)sx=0; if(sx>W-1.001)sx=W-1.001;
+      if(sy<0)sy=0; if(sy>W-1.001)sy=W-1.001;
+      var x0=sx|0,y0=sy|0,fx=sx-x0,fy=sy-y0;
+      var i00=(y0*W+x0)*4,i10=i00+4,i01=i00+W*4,i11=i01+4;
+      var o=(y*W+x)*4;
+      var ax=1-fx,ay=1-fy;
+      od[o]=sd[i00]*ax*ay+sd[i10]*fx*ay+sd[i01]*ax*fy+sd[i11]*fx*fy;
+      od[o+1]=sd[i00+1]*ax*ay+sd[i10+1]*fx*ay+sd[i01+1]*ax*fy+sd[i11+1]*fx*fy;
+      od[o+2]=sd[i00+2]*ax*ay+sd[i10+2]*fx*ay+sd[i01+2]*ax*fy+sd[i11+2]*fx*fy;
+      od[o+3]=255;
+    }
+  }
+  var c=newCanvas(W); c.getContext("2d").putImageData(out,0,0); return c;
+}
+/* 像素级调色：fn(r,g,b) 返回 [r,g,b] */
+function recolor(fn){
+  var src=srcData(),sd=src.data;
+  var out=new ImageData(W,W),od=out.data;
+  for(var i=0;i<sd.length;i+=4){
+    var c=fn(sd[i],sd[i+1],sd[i+2]);
+    od[i]=c[0]; od[i+1]=c[1]; od[i+2]=c[2]; od[i+3]=255;
+  }
+  var cv=newCanvas(W); cv.getContext("2d").putImageData(out,0,0); return cv;
+}
+function pixelate(block){
+  var small=Math.max(4,Math.round(W/block)),cv=newCanvas(W),tmp=newCanvas(small);
+  var tx=highQuality(tmp.getContext("2d"));tx.imageSmoothingEnabled=true;tx.drawImage(S.source,0,0,small,small);
+  var ctx=cv.getContext("2d");ctx.imageSmoothingEnabled=false;ctx.drawImage(tmp,0,0,small,small,0,0,W,W);return cv;
+}
+function edgeSketch(){
+  var src=srcData().data,out=new ImageData(W,W),od=out.data,step=4;
+  for(var y=0;y<W;y++)for(var x=0;x<W;x++){
+    var x1=Math.min(W-1,x+step),y1=Math.min(W-1,y+step),i=(y*W+x)*4,ix=(y*W+x1)*4,iy=(y1*W+x)*4;
+    var a=src[i]*.3+src[i+1]*.59+src[i+2]*.11,b=src[ix]*.3+src[ix+1]*.59+src[ix+2]*.11,c=src[iy]*.3+src[iy+1]*.59+src[iy+2]*.11;
+    var edge=Math.max(0,255-Math.abs(a-b)*2.4-Math.abs(a-c)*2.4);
+    od[i]=od[i+1]=od[i+2]=edge;od[i+3]=255;
+  }
+  var cv=newCanvas(W);cv.getContext("2d").putImageData(out,0,0);return cv;
+}
+function rgbSplit(t){
+  var cv=newCanvas(W),ctx=cv.getContext("2d");
+  base(ctx,"saturate(1.08) contrast(1.06)");
+  ctx.globalCompositeOperation="screen";ctx.globalAlpha=.72;
+  ctx.drawImage(S.source,-18*t,0,W,W);ctx.globalAlpha=.72;ctx.drawImage(S.source,18*t,0,W,W);
+  ctx.globalAlpha=.6;ctx.drawImage(S.source,0,10*t,W,W);ctx.globalCompositeOperation="source-over";
+  ctx.save();ctx.fillStyle="rgba(0,0,0,.16)";for(var y=0;y<W;y+=8)ctx.fillRect(0,y,W,2);ctx.restore();return cv;
+}
+function paintStrokes(t,seed){
+  var cv=newCanvas(W),ctx=highQuality(cv.getContext("2d")),rng=mulberry(seed||1),source=S.source;
+  ctx.filter="saturate(1.2) contrast(1.06)";ctx.drawImage(source,0,0,W,W);ctx.filter="none";
+  ctx.globalAlpha=.2+.12*t;ctx.globalCompositeOperation="soft-light";
+  for(var i=0;i<150;i++){
+    var x=rng()*W,y=rng()*W,len=18+rng()*70,angle=(rng()-.5)*1.3;
+    ctx.save();ctx.translate(x,y);ctx.rotate(angle);ctx.drawImage(source,x-len/2,y-4,len,8,-len/2,-4,len,8);ctx.restore();
+  }
+  ctx.globalCompositeOperation="source-over";return cv;
+}
+function halftone(){
+  var cv=newCanvas(W),ctx=highQuality(cv.getContext("2d"));ctx.fillStyle="#eee9df";ctx.fillRect(0,0,W,W);
+  var src=srcData().data,step=12;
+  for(var y=step/2;y<W;y+=step)for(var x=step/2;x<W;x+=step){
+    var i=((y|0)*W+(x|0))*4,lum=(src[i]*.3+src[i+1]*.59+src[i+2]*.11)/255;
+    ctx.fillStyle="rgb("+src[i]+","+src[i+1]+","+src[i+2]+")";ctx.beginPath();ctx.arc(x,y,(1-lum)*step*.64,0,Math.PI*2);ctx.fill();
+  }
+  return cv;
+}
+function vintage(){
+  var cv=recolor(function(r,g,b){return [Math.min(255,r*.48+g*.39+b*.13+20),Math.min(255,r*.32+g*.42+b*.16+12),Math.min(255,r*.2+g*.24+b*.1+4)]});
+  var ctx=cv.getContext("2d");ctx.save();ctx.globalAlpha=.22;ctx.strokeStyle="#5b3b22";ctx.lineWidth=3;
+  for(var y=40;y<W;y+=97){ctx.beginPath();ctx.moveTo(20,y);ctx.bezierCurveTo(180,y-18,450,y+22,W-20,y-8);ctx.stroke()}ctx.restore();return cv;
+}
+function thermalMap(detail){
+  var stops=detail?[[0,18,40],[24,82,160],[110,10,170],[220,24,54],[255,142,0],[255,246,100]]:[[20,0,80],[90,0,160],[200,20,60],[255,120,0],[255,220,60],[255,255,255]];
+  return recolor(function(r,g,b){var lum=(.3*r+.59*g+.11*b)/255,quant=detail?Math.round(lum*28)/28:Math.round(lum*14)/14,pos=quant*(stops.length-1),i0=Math.min(stops.length-2,Math.floor(pos)),f=pos-i0;return [0,1,2].map(function(ch){return stops[i0][ch]+(stops[i0+1][ch]-stops[i0][ch])*f})});
+}
+function addScanline(ctx,color){ctx.save();ctx.fillStyle=color||"rgba(0,0,0,.22)";for(var y=0;y<W;y+=6)ctx.fillRect(0,y,W,2);ctx.restore()}
+function radial(k,fn){ /* 以脸为中心的径向映射，fn(r,k) 返回采样半径 */
+  return warp(function(x,y){
+    var dx=x-CX,dy=y-CY,r=Math.sqrt(dx*dx+dy*dy)||.001;
+    var nr=fn(r,k),s=nr/r;
+    return [CX+dx*s,CY+dy*s];
+  });
+}
+function finish(canvas,extras,t,rng,caption){
+  var ctx=canvas.getContext("2d");
+  (extras||[]).forEach(function(id){applyExtra(ctx,id,t,rng)});
+  if(caption){
+    ctx.save(); ctx.fillStyle="rgba(0,0,0,.88)"; ctx.fillRect(0,W-84,W,84); ctx.restore();
+    bigText(ctx,caption,W/2,W-42,46,"#ffffff",null,0);
+  }
+  var grain=newCanvas(180),gx=grain.getContext("2d"),gd=gx.createImageData(180,180),ga=gd.data;
+  for(var gi=0;gi<ga.length;gi+=4){var n=(rng()-.5)*20;ga[gi]=ga[gi+1]=ga[gi+2]=128+n;ga[gi+3]=20+rng()*18}
+  gx.putImageData(gd,0,0);ctx.save();ctx.globalAlpha=.34;ctx.globalCompositeOperation="soft-light";ctx.fillStyle=ctx.createPattern(grain,"repeat");ctx.fillRect(0,0,W,W);ctx.restore();
+  var vignette=ctx.createRadialGradient(CX,CY,210,CX,CY,560);vignette.addColorStop(0,"rgba(0,0,0,0)");vignette.addColorStop(1,"rgba(0,0,0,.42)");ctx.fillStyle=vignette;ctx.fillRect(0,0,W,W);
+  ctx.save();ctx.strokeStyle="rgba(255,255,255,.72)";ctx.lineWidth=4;ctx.strokeRect(10,10,W-20,W-20);ctx.restore();
+  return canvas;
+}
+function applyExtra(ctx,id,t,rng){
+  switch(id){
+    case "stamp":
+      stampText(ctx,pick(["不合格","已鉴定","快乐源泉","实验室认证"],rng),560,600,44,-.18); break;
+    case "timestamp":
+      ctx.save(); ctx.font="700 30px ui-monospace,Menlo,monospace";
+      ctx.fillStyle="#ffb340"; ctx.textAlign="right";
+      ctx.shadowColor="rgba(0,0,0,.8)"; ctx.shadowBlur=6;
+      ctx.fillText(timeStr(),W-22,W-26); ctx.restore(); break;
+    case "vignette": {
+      var g=ctx.createRadialGradient(CX,CY,240,CX,CY,560);
+      g.addColorStop(0,"rgba(0,0,0,0)"); g.addColorStop(1,"rgba(0,0,0,.62)");
+      ctx.fillStyle=g; ctx.fillRect(0,0,W,W); break; }
+    case "flash": {
+      var g2=ctx.createRadialGradient(CX,CY-40,40,CX,CY,520);
+      g2.addColorStop(0,"rgba(255,255,255,.55)"); g2.addColorStop(1,"rgba(255,255,255,0)");
+      ctx.fillStyle=g2; ctx.fillRect(0,0,W,W); break; }
+    case "film":
+      ctx.save(); ctx.fillStyle="#0a0a0a";
+      ctx.fillRect(0,0,44,W); ctx.fillRect(W-44,0,44,W);
+      ctx.fillStyle="#e8e8e8";
+      for(var y=18;y<W;y+=62){ctx.fillRect(11,y,22,34);ctx.fillRect(W-33,y,22,34)}
+      ctx.restore(); break;
+    case "captionbar":
+      ctx.save(); ctx.fillStyle="rgba(0,0,0,.88)"; ctx.fillRect(0,W-84,W,84); ctx.restore();
+      bigText(ctx,pick(CAPTIONS,rng),W/2,W-42,48,"#ffd60a",null,0); break;
+    case "sunglasses": {
+      ctx.save(); ctx.fillStyle="#111";
+      var w=128*(0.7+0.5*t),h=76*(0.7+0.5*t),y=285-h/2;
+      [CX-150*(0.7+0.5*t),CX+22*(0.7+0.5*t)].forEach(function(px){
+        ctx.beginPath(); ctx.roundRect(px,y,w,h,18); ctx.fill();
+        ctx.fillStyle="rgba(255,255,255,.32)";
+        ctx.beginPath(); ctx.roundRect(px+12,y+10,w*.36,14,7); ctx.fill(); ctx.fillStyle="#111";
+      });
+      ctx.strokeStyle="#111"; ctx.lineWidth=12;
+      ctx.beginPath(); ctx.moveTo(CX-24,278); ctx.lineTo(CX+24,278); ctx.stroke();
+      ctx.restore(); break; }
+    case "rating":
+      ctx.save(); ctx.fillStyle="rgba(0,0,0,.82)";
+      ctx.beginPath(); ctx.roundRect(20,20,252,86,12); ctx.fill(); ctx.restore();
+      bigText(ctx,"搞笑指数",146,48,28,"#ffffff",null,0);
+      bigText(ctx,"★★★★★",146,84,30,"#ffd60a",null,0); break;
+  }
+}
+
+/* 主效果渲染：返回 720 画布（九宫格时再缩小） */
+function renderStyle(styleId,extras,t,seed,caption){
+  var rng=mulberry(seed||1),c,ctx;
+  switch(styleId){
+    case "swirl":
+      c=warp(function(x,y){
+        var dx=x-CX,dy=y-CY,r=Math.sqrt(dx*dx+dy*dy);
+        var a=(2.6*t)*Math.exp(-r/300),cos=Math.cos(a),sin=Math.sin(a);
+        return [CX+dx*cos-dy*sin,CY+dx*sin+dy*cos];
+      }); break;
+    case "bulge":
+      c=radial(t,function(r,k){return r*(1-0.52*k*Math.exp(-Math.pow(r/300,2)))}); break;
+    case "pinch":
+      c=radial(t,function(r,k){return r*(1+1.15*k*Math.exp(-Math.pow(r/260,2)))}); break;
+    case "fisheye":
+      c=radial(t,function(r,k){return r*(1-0.68*k*Math.exp(-Math.pow(r/380,2)))});
+      ctx=c.getContext("2d");
+      var fg=ctx.createRadialGradient(CX,CY,300,CX,CY,560);
+      fg.addColorStop(0,"rgba(0,0,0,0)"); fg.addColorStop(1,"rgba(0,0,0,.55)");
+      ctx.fillStyle=fg; ctx.fillRect(0,0,W,W); break;
+    case "wave":
+      c=warp(function(x,y){
+        return [x+Math.sin(y/36)*42*t, y+Math.cos(x/46)*20*t];
+      }); break;
+    case "mirrorL":
+      c=warp(function(x,y){return [x<CX?x:W-x,y]}); break;
+    case "mirrorR":
+      c=warp(function(x,y){return [x<CX?W-x:x,y]}); break;
+    case "kaleido":
+      c=warp(function(x,y){return [x<CX?x:W-x, y<CY?y:2*CY-y]}); break;
+    case "stretchV":
+      c=warp(function(x,y){
+        var g=Math.exp(-Math.pow((x-CX)/270,2));
+        return [x, CY+(y-CY)*(1-0.58*t*g)];
+      }); break;
+    case "squash":
+      c=warp(function(x,y){
+        var g=Math.exp(-Math.pow((y-CY)/270,2));
+        return [CX+(x-CX)*(1+0.85*t*g), y];
+      }); break;
+    case "drunk":
+      c=warp(function(x,y){
+        return [x+Math.sin(y/60)*16*t, y+Math.cos(x/70)*10*t];
+      });
+      ctx=c.getContext("2d");
+      ctx.save(); ctx.globalAlpha=.45; ctx.globalCompositeOperation="screen";
+      ctx.filter="blur(3px) saturate(1.2)";
+      ctx.drawImage(S.source,30*t,10*t,W,W); ctx.restore();
+      ctx.save(); ctx.globalAlpha=.3; ctx.globalCompositeOperation="screen";
+      ctx.drawImage(S.source,-26*t,-8*t,W,W); ctx.restore(); break;
+    case "glitch":
+      c=newCanvas(W); ctx=c.getContext("2d");
+      base(ctx,"saturate(1.2) contrast(1.15)");
+      ctx.save(); ctx.globalAlpha=.5; ctx.globalCompositeOperation="screen";
+      ctx.drawImage(S.source,-16*t,0,W,W); ctx.restore();
+      for(var i=0;i<18;i++){
+        var gy=rng()*W,gh=8+rng()*40,off=(rng()-.5)*150*t;
+        ctx.drawImage(S.source,0,gy,W,gh,off,gy,W,gh);
+      }
+      ctx.save(); ctx.fillStyle="rgba(0,0,0,.22)";
+      for(var yy=0;yy<W;yy+=7)ctx.fillRect(0,yy,W,2.5);
+      ctx.restore();
+      bigText(ctx,"SIGNAL LOST",W/2,60,42,"#3ee6e0","#000",0); break;
+    case "thermal": c=thermalMap(false); break;
+    case "xray":
+      c=recolor(function(r,g,b){
+        var lum=255-(0.3*r+0.59*g+0.11*b);
+        return [lum*0.75,lum*0.88,lum];
+      });
+      ctx=c.getContext("2d");
+      bigText(ctx,"X-RAY",86,52,36,"rgba(190,220,255,.9)",null,0); break;
+    case "pop":
+      c=recolor(function(r,g,b){
+        function q(v){v=Math.round(v/64)*64;return Math.min(255,v)}
+        var avg=(r+g+b)/3;
+        return [q(avg+(r-avg)*1.7),q(avg+(g-avg)*1.7),q(avg+(b-avg)*1.7)];
+      }); break;
+    case "cctv":
+      c=recolor(function(r,g,b){
+        var lum=0.3*r+0.59*g+0.11*b;
+        return [lum*0.72,lum*1.05,lum*0.78];
+      });
+      ctx=c.getContext("2d");
+      ctx.save(); ctx.fillStyle="rgba(0,0,0,.25)";
+      for(var sy=0;sy<W;sy+=6)ctx.fillRect(0,sy,W,2);
+      ctx.restore();
+      ctx.save(); ctx.strokeStyle="rgba(255,255,255,.85)"; ctx.lineWidth=5;
+      [[28,28,1,1],[W-28,28,-1,1],[28,W-28,1,-1],[W-28,W-28,-1,-1]].forEach(function(p){
+        ctx.beginPath(); ctx.moveTo(p[0]+52*p[2],p[1]); ctx.lineTo(p[0],p[1]);
+        ctx.lineTo(p[0],p[1]+52*p[3]); ctx.stroke();
+      }); ctx.restore();
+      ctx.save(); ctx.fillStyle="#ff3b30";
+      ctx.beginPath(); ctx.arc(56,58,13,0,7); ctx.fill(); ctx.restore();
+      bigText(ctx,"REC",118,60,36,"#ffffff","rgba(0,0,0,.6)",0);
+      ctx.save(); ctx.font="700 32px ui-monospace,Menlo,monospace";
+      ctx.fillStyle="#ffffff"; ctx.textAlign="right";
+      ctx.shadowColor="rgba(0,0,0,.8)"; ctx.shadowBlur=6;
+      ctx.fillText("CAM 01",W-30,62);
+      ctx.fillText(timeStr(),W-30,W-34); ctx.restore(); break;
+    case "wanted":
+      c=newCanvas(W); ctx=c.getContext("2d");
+      ctx.fillStyle="#e9dcc0"; ctx.fillRect(0,0,W,W);
+      ctx.strokeStyle="#3a2a16"; ctx.lineWidth=8; ctx.strokeRect(18,18,W-36,W-36);
+      bigText(ctx,"WANTED",W/2,74,76,"#2b1d0c",null,0);
+      ctx.save(); ctx.filter="sepia(.5) contrast(1.08)";
+      ctx.drawImage(S.source,120,128,480,400); ctx.restore();
+      ctx.strokeStyle="#3a2a16"; ctx.lineWidth=5; ctx.strokeRect(120,128,480,400);
+      bigText(ctx,pick(CRIMES,rng),W/2,584,44,"#2b1d0c",null,0);
+      bigText(ctx,"重金悬赏 "+(1000+Math.floor(rng()*9000))+" 元",W/2,652,52,"#a31607",null,-.01);
+      break;
+    case "news":
+      c=newCanvas(W); ctx=c.getContext("2d");
+      base(ctx,"saturate(1.12) contrast(1.06)");
+      ctx.save(); ctx.fillStyle="#d81e06";
+      ctx.beginPath(); ctx.roundRect(24,24,150,58,8); ctx.fill(); ctx.restore();
+      bigText(ctx,"LIVE 直播",99,54,34,"#ffffff",null,0);
+      ctx.save(); ctx.fillStyle="rgba(255,255,255,.96)"; ctx.fillRect(0,W-150,W,150);
+      ctx.fillStyle="#d81e06"; ctx.fillRect(0,W-150,16,150); ctx.restore();
+      ctx.save(); ctx.fillStyle="#141414"; ctx.textAlign="left"; ctx.textBaseline="middle";
+      ctx.font="900 46px 'PingFang SC','Microsoft YaHei',sans-serif";
+      ctx.fillText(pick(HEADLINES,rng),40,W-102); ctx.restore();
+      ctx.save(); ctx.fillStyle="#666"; ctx.textAlign="left"; ctx.textBaseline="middle";
+      ctx.font="600 28px 'PingFang SC','Microsoft YaHei',sans-serif";
+      ctx.fillText("当事人情绪稳定，朋友已笑出声 · 本台记者现场报道",40,W-46); ctx.restore();
+      break;
+    case "wave2":
+      c=warp(function(x,y){var dx=Math.sin(y/28)*55*t,dy=Math.cos(x/34)*26*t;return [x+dx,y+dy]});break;
+    case "vortex":
+      c=warp(function(x,y){var dx=x-CX,dy=y-CY,r=Math.sqrt(dx*dx+dy*dy)||1,a=(5.4*t)*Math.exp(-r/250),co=Math.cos(a),si=Math.sin(a);return [CX+dx*co-dy*si,CY+dx*si+dy*co]});break;
+    case "mosaic":
+      c=pixelate(Math.max(8,Math.round(22-12*t)));ctx=c.getContext("2d");ctx.save();ctx.globalAlpha=.35;ctx.strokeStyle="#fff";ctx.lineWidth=1;
+      var cell=Math.max(8,Math.round(22-12*t));for(var mx=0;mx<W;mx+=cell){ctx.beginPath();ctx.moveTo(mx,0);ctx.lineTo(mx,W);ctx.stroke()}for(var my=0;my<W;my+=cell){ctx.beginPath();ctx.moveTo(0,my);ctx.lineTo(W,my);ctx.stroke()}ctx.restore();break;
+    case "oil":
+      c=paintStrokes(t,seed);break;
+    case "sketch":
+      c=edgeSketch();ctx=c.getContext("2d");ctx.globalAlpha=.18;ctx.filter="sepia(.4)";ctx.drawImage(S.source,0,0,W,W);ctx.filter="none";break;
+    case "halftone":
+      c=halftone();break;
+    case "negative":
+      c=recolor(function(r,g,b){return [255-r,255-g,255-b]});break;
+    case "splitFace":
+      c=warp(function(x,y){var side=x<CX?-1:1;var shift=side*42*t*Math.exp(-Math.pow((y-CY)/260,2));return [x-shift,y]});break;
+    case "upside":
+      c=warp(function(x,y){return y<CY?[x,y]:[x,CY-(y-CY)*CY/(W-CY)]});break;
+    case "vintage":
+      c=vintage();break;
+    case "rgb2":
+      c=rgbSplit(t);break;
+    case "thermal2":
+      c=thermalMap(true);ctx=c.getContext("2d");ctx.save();ctx.globalAlpha=.38;ctx.strokeStyle="#fff";ctx.lineWidth=2;
+      for(var contour=1;contour<9;contour++){ctx.beginPath();ctx.arc(CX,CY,contour*74,0,Math.PI*2);ctx.stroke()}ctx.restore();break;
+    case "nightVision":
+      c=recolor(function(r,g,b){var lum=.3*r+.59*g+.11*b;return [lum*.18,lum*.92,lum*.38]});ctx=c.getContext("2d");addScanline(ctx,"rgba(0,0,0,.26)");bigText(ctx,"NIGHT CAM",116,54,28,"#d6ff9a","rgba(0,0,0,.65)",0);ctx.font="700 22px ui-monospace,Menlo,monospace";ctx.fillStyle="#d6ff9a";ctx.fillText(timeStr(),W-246,W-24);break;
+    case "idBlue":
+      c=newCanvas(W);ctx=c.getContext("2d");ctx.fillStyle="#2b78bd";ctx.fillRect(0,0,W,W);ctx.save();ctx.filter="brightness(1.05) contrast(1.08) saturate(.84)";ctx.drawImage(S.source,70,48,580,624);ctx.restore();ctx.strokeStyle="#fff";ctx.lineWidth=8;ctx.strokeRect(70,48,580,624);bigText(ctx,"证件照实验室",W/2,716,38,"#fff",null,0);break;
+    case "meme":
+      c=newCanvas(W);ctx=c.getContext("2d");base(ctx,"contrast(1.08) saturate(1.1)");ctx.save();ctx.fillStyle="rgba(0,0,0,.78)";ctx.fillRect(0,0,W,108);ctx.fillRect(0,W-118,W,118);ctx.restore();bigText(ctx,pick(["这合理吗？","本人拒绝解释","今天也很离谱","谁懂啊？","别看了，笑吧"],rng),W/2,58,48,"#fff","#000",0);bigText(ctx,caption||"这张脸有点东西",W/2,W-60,45,"#ffd60a","#000",0);break;
+    default:
+      c=newCanvas(W); base(c.getContext("2d"),"saturate(1.15)");
+  }
+  return finish(c,extras,t,rng,caption);
+}
+function renderBeauty(idx){
+  var b=BEAUTIES[idx%BEAUTIES.length];
+  var c=newCanvas(W),ctx=c.getContext("2d");
+  base(ctx,b.filter);
+  ctx.save(); ctx.globalAlpha=.28; ctx.filter="blur(18px) brightness(1.15)";
+  ctx.drawImage(S.source,0,0,W,W); ctx.restore();
+  var g=ctx.createRadialGradient(W/2,W*.42,120,W/2,W*.42,520);
+  g.addColorStop(0,"rgba(255,240,220,0)"); g.addColorStop(1,"rgba(255,170,200,.25)");
+  ctx.fillStyle=g; ctx.fillRect(0,0,W,W);
+  return {canvas:c,name:b.name};
+}
+
+/* ============ 照片载入：多路解码，哪条通走哪条 ============ */
+function rebuildSource(){
+  var c=newCanvas(W),ctx=highQuality(c.getContext("2d"));
+  var scale=Math.max(W/S.rawW,W/S.rawH)*S.zoom;
+  var dw=S.rawW*scale,dh=S.rawH*scale;
+  ctx.fillStyle="#1a1a1a"; ctx.fillRect(0,0,W,W);
+  ctx.drawImage(S.raw,(W-dw)/2+S.panX*3.6,(W-dh)/2+S.panY*3.6,dw,dh);
+  S.source=c; srcDataCache=null;
+  S.origURL=canvasURL(c,"image/jpeg",0.94);
+  $("origImg").src=S.origURL;
+  if(!S.style)$("resultImg").src=S.origURL;
+}
+function setRaw(drawable,w,h,isDemo){
+  S.raw=drawable; S.rawW=w; S.rawH=h;
+  S.zoom=1; S.panX=0; S.panY=0;
+  $("cropZoom").value=100; $("cropX").value=0; $("cropY").value=0;
+  S.style=null; S.resultURL="";
+  rebuildSource();
+  $("resultLabel").textContent="待抽取";
+  $("dropZone").classList.add("hidden");
+  $("photoState").textContent=isDemo?"正在用示例图试效果，点右边换成你的照片":"照片已载入，把脸对准黄圈就可以抽了";
+  $("compareBox").classList.remove("hidden");
+  $("faceGuide").classList.remove("hidden");
+  $("resultBox").classList.add("hidden");
+  $("preActions").classList.remove("hidden");
+  $("duelPanel").classList.add("hidden");
+  $("ninePanel").classList.add("hidden");
+  markEffectChips();
+  setCompare(50);
+  if(!isDemo){S.photos++; if(S.photos>1)bumpCombo("换照片成功，连击继续！")}
+  toast(isDemo?"示例图已载入，点下面抽盲盒看效果":"照片载入成功 ✓ 已在本机准备好");
+  setTimeout(function(){$("compareBox").scrollIntoView({behavior:"smooth",block:"center"})},80);
+}
+function decodeFail(){
+  $("photoState").textContent="这张图读不出来，换一张 JPG 或 PNG 试试";
+  toast("这张图读不出来，换一张 JPG / PNG 试试");
+}
+function loadFile(file){
+  if(!file)return;
+  var name=(file.name||"").toLowerCase();
+  var isImgType=/^image\//.test(file.type||"")||/\.(jpe?g|png|webp|gif|bmp|heic|heif)$/.test(name);
+  if(file.type&&!isImgType){toast("这不是图片文件，换一张照片试试");return}
+  $("photoState").textContent="正在读取照片…";
+  /* 路线1：createImageBitmap（自动处理拍照方向，大图先缩小防卡死） */
+  function tryBitmap(opts,next){
+    if(!window.createImageBitmap){next();return}
+    createImageBitmap(file,opts).then(function(bmp){
+      setRaw(bmp,bmp.width,bmp.height,false);
+    },next);
+  }
+  /* 路线2：ObjectURL + Image */
+  function tryObjectURL(){
+    var url=URL.createObjectURL(file),img=new Image();
+    img.onload=function(){setRaw(img,img.naturalWidth,img.naturalHeight,false);URL.revokeObjectURL(url)};
+    img.onerror=function(){URL.revokeObjectURL(url);tryReader()};
+    img.src=url;
+  }
+  /* 路线3：FileReader 兜底 */
+  function tryReader(){
+    var reader=new FileReader();
+    reader.onload=function(){
+      var img=new Image();
+      img.onload=function(){setRaw(img,img.naturalWidth,img.naturalHeight,false)};
+      img.onerror=decodeFail;
+      img.src=reader.result;
+    };
+    reader.onerror=decodeFail;
+    reader.readAsDataURL(file);
+  }
+  tryBitmap({imageOrientation:"from-image",resizeWidth:1600,resizeQuality:"high"},function(){
+    tryBitmap({imageOrientation:"from-image"},tryObjectURL);
+  });
+}
+function makeDemoFace(){
+  var c=newCanvas(W),x=c.getContext("2d");
+  var g=x.createLinearGradient(0,0,0,W);
+  g.addColorStop(0,"#5b7a99"); g.addColorStop(1,"#2e3d4d");
+  x.fillStyle=g; x.fillRect(0,0,W,W);
+  x.fillStyle="#ffd60a"; x.beginPath(); x.roundRect(200,555,320,190,50); x.fill();
+  x.fillStyle="#e8b48c"; x.beginPath(); x.ellipse(360,330,175,210,0,0,7); x.fill();
+  x.fillStyle="#241a12"; x.beginPath(); x.ellipse(360,200,190,112,0,Math.PI,0); x.fill();
+  x.beginPath(); x.ellipse(188,330,32,115,.1,0,7); x.fill();
+  x.beginPath(); x.ellipse(532,330,32,115,-.1,0,7); x.fill();
+  x.strokeStyle="#241a12"; x.lineWidth=10; x.lineCap="round";
+  [[282],[438]].forEach(function(p){
+    x.beginPath(); x.moveTo(p[0]-40,250); x.quadraticCurveTo(p[0],234,p[0]+40,250); x.stroke()});
+  [[282],[438]].forEach(function(p){
+    x.fillStyle="#fff"; x.beginPath(); x.ellipse(p[0],292,32,38,0,0,7); x.fill();
+    x.fillStyle="#241a12"; x.beginPath(); x.arc(p[0],296,16,0,7); x.fill()});
+  x.strokeStyle="#c98a5e"; x.lineWidth=7;
+  x.beginPath(); x.moveTo(360,318); x.quadraticCurveTo(346,362,366,372); x.stroke();
+  x.strokeStyle="#a33b4f"; x.lineWidth=11;
+  x.beginPath(); x.arc(360,412,56,Math.PI*.15,Math.PI*.85); x.stroke();
+  bigText(x,"示例图",360,678,40,"#141414",null,0);
+  return c;
+}
+
+/* ============ 对比滑杆 ============ */
+function setCompare(v){
+  $("origImg").style.clipPath="inset(0 "+(100-v)+"% 0 0)";
+  $("cmpDivider").style.left=v+"%"; $("cmpHandle").style.left=v+"%";
+  $("cmpRange").value=v;
+}
+$("cmpRange").addEventListener("input",function(){setCompare(+this.value)});
+(function(){
+  var box=$("compare"),dragging=false;
+  function move(e){
+    var r=box.getBoundingClientRect();
+    var x=(e.touches?e.touches[0].clientX:e.clientX);
+    setCompare(Math.max(0,Math.min(100,(x-r.left)/r.width*100)));
+  }
+  box.addEventListener("pointerdown",function(e){dragging=true;move(e)});
+  window.addEventListener("pointermove",function(e){if(dragging)move(e)});
+  window.addEventListener("pointerup",function(){dragging=false});
+})();
+
+/* ============ 连击 / 成就 / 收集册 ============ */
+var COMBO_TITLES=[[0,"实验室待机中"],[1,"刚开机"],[3,"实验室新星"],[5,"恶搞连击手"],[8,"社死制造机"],[12,"盲盒永动机"]];
+function bumpCombo(hint){
+  var counter=$("comboN"),from=+counter.textContent||0,to=S.combo,start=performance.now();
+  S.combo++;
+  var title=COMBO_TITLES[0][1];
+  COMBO_TITLES.forEach(function(p){if(S.combo>=p[0])title=p[1]});
+  to=S.combo;counter.classList.remove("bump");void counter.offsetWidth;counter.classList.add("bump");
+  (function tick(now){var p=Math.min(1,(now-start)/320),e=1-Math.pow(1-p,3);counter.textContent=Math.round(from+(to-from)*e);if(p<1)requestAnimationFrame(tick)})(start);
+  $("comboTitle").textContent=title+" · "+S.combo+" 连击";
+  if(hint)$("comboHint").textContent=hint;
+  if(S.combo>=5)unlock("combo");
+}
+function unlock(id){
+  if(S.badges[id])return;
+  S.badges[id]=true; renderBadges();
+  var a=ACHIEVEMENTS.filter(function(x){return x.id===id})[0];
+  toast("成就解锁：<span class='gold'>"+a.name+"</span> —— "+a.desc);
+  var pop=$("achievementPop");$("achievementName").textContent="成就解锁 · "+a.name;$("achievementDesc").textContent=a.desc;
+  pop.classList.add("show");clearTimeout(unlock.popTimer);unlock.popTimer=setTimeout(function(){pop.classList.remove("show")},3200);
+}
+function renderBadges(){
+  $("badges").innerHTML=ACHIEVEMENTS.map(function(a){
+    return "<div class='badge"+(S.badges[a.id]?" got":"")+"'><div class='ic'>"+(S.badges[a.id]?a.icon:"?")+
+      "</div><b>"+a.name+"</b><small>"+a.desc+"</small></div>";
+  }).join("");
+}
+function renderCollection(){
+  var n=Object.keys(S.collected).length;
+  $("collectCount").textContent=n+" / "+STYLES.length;
+  $("collection").innerHTML=STYLES.map(function(s){
+    var got=S.collected[s.id];
+    return "<div class='cell"+(got?" got":"")+"'><div class='ic'>"+(got?s.icon:"?")+
+      "</div><small>"+(got?s.name:"未解锁")+"</small></div>";
+  }).join("");
+  if(typeof markEffectChips==="function")markEffectChips();
+}
+renderBadges(); renderCollection();
+
+/* ============ 效果直选 ============ */
+var EFFECT_CATS=[
+  {id:"all",name:"全部"},{id:"distort",name:"扭曲"},{id:"filter",name:"滤镜"},{id:"scene",name:"场景"},{id:"meme",name:"表情包"}
+];
+var activeEffectCategory="all";
+function markEffectChips(){
+  document.querySelectorAll(".effect-chip").forEach(function(ch){
+    ch.classList.toggle("on",!!S.style&&ch.dataset.id===S.style.id);
+    ch.setAttribute("data-collected",S.collected[ch.dataset.id]?"true":"false");
+  });
+}
+function renderEffectPicker(){
+  $("effectTabs").innerHTML=EFFECT_CATS.map(function(cat){return "<button type='button' class='effect-tab"+(cat.id===activeEffectCategory?" on":"")+"' data-cat='"+cat.id+"'>"+cat.name+"</button>"}).join("");
+  var list=activeEffectCategory==="all"?STYLES:STYLES.filter(function(s){return s.category===activeEffectCategory});
+  $("effectGrid").innerHTML=list.map(function(s){return "<button type='button' class='effect-chip' data-id='"+s.id+"' data-collected='"+(S.collected[s.id]?"true":"false")+"' title='"+s.desc+"'>"+s.name+"</button>"}).join("");
+  document.querySelectorAll(".effect-tab").forEach(function(tab){tab.addEventListener("click",function(){activeEffectCategory=tab.dataset.cat;renderEffectPicker();markEffectChips()})});
+  document.querySelectorAll(".effect-chip").forEach(function(ch){ch.addEventListener("click",function(){var style=STYLES.filter(function(s){return s.id===ch.dataset.id})[0];if(!S.source){needPhoto();return}finishDraw(style)})});
+}
+renderEffectPicker();
+function needPhoto(){
+  toast("先选一张照片，盲盒才能开始工作");
+  $("quickUpload").scrollIntoView({behavior:"smooth",block:"center"});
+  setTimeout(function(){$("quickAlbum").focus()},350);
+}
+
+/* ============ 抽盲盒 ============ */
+function chooseStyle(forced){
+  if(forced)return forced;
+  if(S.locked&&S.style)return S.style;
+  var pool=STYLES.filter(function(s){return S.recent.indexOf(s.id)<0});
+  if(!pool.length)pool=STYLES;
+  return pick(pool);
+}
+function makeScores(){
+  var base=58+S.intensity*.42;
+  function r(min,max){return Math.max(5,Math.min(99,Math.round(min+Math.random()*(max-min))))}
+  return [
+    {name:"恶搞值",val:r(base-14,base+12),color:"#ffd60a"},
+    {name:"反差感",val:r(base-20,base+14),color:"#ff9500"},
+    {name:"偶像包袱",val:-r(6,38),color:"#30d158"},
+    {name:"社死指数",val:r(base-24,base+10),color:"#ff3b30"}
+  ];
+}
+function applyResult(){
+  if(!S.style)return;
+  var canvas=renderStyle(S.style.id,S.extras,S.intensity/100,S.seed,S.caption);
+  S.resultURL=canvasURL(canvas,"image/png");
+  $("resultImg").src=S.resultURL;
+  $("resultLabel").textContent=S.style.name;
+  $("styleBadge").textContent=S.style.icon;
+  $("styleName").textContent=S.style.name;
+  $("styleDesc").textContent=S.style.desc;
+  $("chips").innerHTML="<span class='chip'>主效果 · "+S.style.name+"</span>"+
+    S.extras.map(function(id){
+      var e=EXTRAS.filter(function(x){return x.id===id})[0];
+      return "<span class='chip extra'>副元素 · "+e.name+"</span>";
+    }).join("")+(S.locked?"<span class='chip'>已锁定效果</span>":"");
+  $("roast").textContent=S.roast;
+  $("scores").innerHTML=S.scores.map(function(s){
+    var pct=s.val<0?Math.abs(s.val)*2.2:s.val;
+    return "<div class='score'><div class='top'><span>"+s.name+"</span><span class='num'>"+s.val+
+      "</span></div><div class='bar'><i style='background:"+s.color+"' data-w='"+pct+"'></i></div></div>";
+  }).join("");
+  requestAnimationFrame(function(){
+    document.querySelectorAll("#scores .bar i").forEach(function(el){el.style.width=el.dataset.w+"%"});
+  });
+  $("resultBox").classList.remove("hidden");
+  $("preActions").classList.add("hidden");
+  $("faceGuide").classList.add("hidden");
+  markEffectChips();
+  if(!$("duelPanel").classList.contains("hidden"))$("duelSpoof").src=S.resultURL;
+}
+function draw(forced){
+  if(S.drawing)return;
+  if(!S.source){needPhoto();return}
+  S.drawing=true;
+  $("drawBtn").disabled=true; $("againBtn").disabled=true;
+  var style=chooseStyle(forced);
+  var overlay=$("overlay"); overlay.classList.remove("hidden");
+  var reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var ticks=0,maxTicks=reduced?2:9;
+  var iv=setInterval(function(){
+    $("blindName").textContent=pick(STYLES).name+"？";
+    if(++ticks>=maxTicks){
+      clearInterval(iv);
+      $("blindName").textContent=style.name+"！";
+      setTimeout(function(){
+        overlay.classList.add("hidden");
+        finishDraw(style);
+        S.drawing=false;
+        $("drawBtn").disabled=false; $("againBtn").disabled=false;
+      },reduced?60:260);
+    }
+  },reduced?60:95);
+}
+function finishDraw(style){
+  var prev=S.style;
+  S.style=style;
+  S.seed=Math.floor(Math.random()*1e9)+1;
+  var rng=mulberry(S.seed);
+  /* 通缉令/新闻/监控自带版式，不再叠副元素，免得糊成一团 */
+  var framed=(style.id==="wanted"||style.id==="news"||style.id==="cctv"||style.id==="nightVision"||style.id==="idBlue"||style.id==="meme");
+  var extras=[];
+  if(!framed){
+    var extraCount=rng()<0.6?1:2,pool=EXTRAS.slice();
+    for(var i=0;i<extraCount;i++)extras.push(pool.splice(Math.floor(rng()*pool.length),1)[0].id);
+    /* 字幕条和用户配文会打架，二选一 */
+    if(S.caption)extras=extras.filter(function(id){return id!=="captionbar"});
+  }
+  S.extras=extras;
+  S.roast=pick(ROASTS,rng);
+  S.scores=makeScores();
+  S.draws++;
+  S.recent.push(style.id); if(S.recent.length>4)S.recent.shift();
+  S.collected[style.id]=true;
+  applyResult(); renderCollection(); setCompare(50);
+  if(!prev||prev.id!==style.id)bumpCombo("抽到「"+style.name+"」，连击继续！");
+  else $("comboHint").textContent="同一效果再来一发，换个效果能涨连击。";
+  unlock("first");
+  if(Object.keys(S.collected).length>=6)unlock("collector");
+  if(S.draws>=10||S.scores[3].val>=90)unlock("social");
+  if(style.id===dailyStyle.id)unlock("daily");
+  if(RARE_STYLE_IDS[style.id]&&typeof navigator!=="undefined"&&typeof navigator.vibrate==="function")navigator.vibrate([18,26,18]);
+  $("resultBox").scrollIntoView({behavior:"smooth",block:"nearest"});
+}
+
+/* ============ 保存 / 分享 ============ */
+function download(canvas,filename){
+  var a=document.createElement("a");
+  a.href=canvas.toDataURL("image/png"); a.download=filename;
+  document.body.appendChild(a); a.click(); a.remove();
+}
+function imgFrom(url){return new Promise(function(res){var i=new Image();i.onload=function(){res(i)};i.src=url})}
+function saveCompare(){
+  if(!S.resultURL){toast("先抽一个盲盒，再保存对比图");return}
+  Promise.all([imgFrom(S.origURL),imgFrom(S.resultURL)]).then(function(imgs){
+    var c=document.createElement("canvas"); c.width=1080; c.height=1350;
+    var x=highQuality(c.getContext("2d"));
+    x.fillStyle="#141414"; x.fillRect(0,0,1080,1350);
+    x.fillStyle="#ffd60a"; x.fillRect(0,0,1080,128);
+    bigText(x,"颜值恶搞实验室",540,66,56,"#141414",null,-.01);
+    x.drawImage(imgs[0],36,160,492,492);
+    x.drawImage(imgs[1],552,160,492,492);
+    x.strokeStyle="#fff"; x.lineWidth=8;
+    x.strokeRect(36,160,492,492); x.strokeRect(552,160,492,492);
+    bigText(x,"原图",282,706,40,"#fff",null,0);
+    bigText(x,S.style.name,798,706,40,"#ffd60a",null,0);
+    bigText(x,"恶搞值 "+S.scores[0].val+" · 反差感 "+S.scores[1].val+
+      " · 偶像包袱 "+S.scores[2].val+" · 社死指数 "+S.scores[3].val,540,782,42,"rgba(255,255,255,.92)",null,0);
+    x.font="700 38px 'PingFang SC','Microsoft YaHei',sans-serif";
+    x.fillStyle="#fff"; x.textAlign="center";
+    var text=S.roast,lineStr="",lines=[],yy=862;
+    for(var i=0;i<text.length;i++){
+      if(x.measureText(lineStr+text[i]).width>960){lines.push(lineStr);lineStr=""}
+      lineStr+=text[i];
+    }
+    lines.push(lineStr);
+    lines.slice(0,3).forEach(function(l){x.fillText(l,540,yy);yy+=56});
+    bigText(x,"照片仅在本机处理",540,1288,30,"rgba(255,255,255,.55)",null,0);
+    var compareName="颜值恶搞实验室-"+safeFilename(S.style.name)+"-"+dateStamp()+".png";
+    download(c,compareName);
+    S.saves++; bumpCombo("对比图保存成功，连击继续！");
+    if(S.saves>=2)unlock("saver");
+    toast("对比图已保存："+compareName);
+  });
+}
+function copyShare(){
+  if(!S.style){toast("先抽一个盲盒，再复制分享文案");return}
+  var text="我在「颜值恶搞实验室」抽中了【"+S.style.name+"】！恶搞值 "+S.scores[0].val+
+    "，反差感 "+S.scores[1].val+"，偶像包袱 "+S.scores[2].val+"，社死指数 "+S.scores[3].val+
+    "。"+S.roast+" 你也来抽一个盲盒，看看今天是什么脸！#颜值恶搞实验室 #表情包";
+  function done(){toast("分享文案已复制，去粘贴发布吧")}
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done,function(){fallback()});
+  }else fallback();
+  function fallback(){
+    var ta=document.createElement("textarea"); ta.value=text;
+    ta.style.position="fixed"; ta.style.opacity="0";
+    document.body.appendChild(ta); ta.select();
+    try{document.execCommand("copy");done()}catch(e){toast("复制失败，长按文案手动复制")}
+    ta.remove();
+  }
+}
+
+/* ============ 美化对决 / 九宫格 ============ */
+function beautyDuel(){
+  if(!S.resultURL){toast("先抽一个恶搞盲盒，再来反差对决");return}
+  var b=renderBeauty(S.beautyIdx);
+  S.beautyURL=canvasURL(b.canvas,"image/png");
+  S.beautyIdx++;
+  $("duelSpoof").src=S.resultURL;
+  $("duelBeauty").src=S.beautyURL;
+  $("beautyName").textContent="美化版 · "+b.name;
+  $("duelSub").textContent="左边恶搞版，右边美化版（"+b.name+"）。再点一次「美化一下」换一种美化。";
+  $("duelPanel").classList.remove("hidden");
+  $("duelPanel").scrollIntoView({behavior:"smooth",block:"nearest"});
+}
+function vote(kind){
+  S.votes[kind]++;
+  $("duelResult").textContent=kind==="spoof"
+    ?"你选了恶搞版！实验室宣布：快乐才是本体。票数 恶搞 "+S.votes.spoof+" : 美化 "+S.votes.beauty
+    :"你选了美化版！反差彩蛋获胜，但主角永远是恶搞。票数 恶搞 "+S.votes.spoof+" : 美化 "+S.votes.beauty;
+  toast(kind==="spoof"?"恶搞版 +1 票":"美化版 +1 票");
+}
+function nineGrid(){
+  if(!S.source){needPhoto();return}
+  var pool=STYLES.slice(),chosen=[];
+  for(var i=0;i<9;i++)chosen.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0]);
+  S.nine=chosen.map(function(s){
+    var seed=Math.floor(Math.random()*1e9)+1;
+    var framed=(s.id==="wanted"||s.id==="news"||s.id==="cctv"||s.id==="nightVision"||s.id==="idBlue"||s.id==="meme");
+    var extras=framed?[]:[pick(EXTRAS,mulberry(seed)).id];
+    var full=renderStyle(s.id,extras,S.intensity/100,seed,"");
+    var small=newCanvas(480);
+    highQuality(small.getContext("2d")).drawImage(full,0,0,480,480);
+    S.collected[s.id]=true;
+    return {style:s,url:small.toDataURL("image/png")};
+  });
+  $("nineGrid").innerHTML=S.nine.map(function(n){
+    return "<figure><img src='"+n.url+"' alt='"+n.style.name+"'><figcaption>"+n.style.name+"</figcaption></figure>";
+  }).join("");
+  $("ninePanel").classList.remove("hidden");
+  renderCollection();
+  if(Object.keys(S.collected).length>=6)unlock("collector");
+  bumpCombo("九宫格挑战完成，连击继续！");
+  $("ninePanel").scrollIntoView({behavior:"smooth",block:"nearest"});
+}
+function saveNine(){
+  if(!S.nine.length){toast("先抽一次九宫格");return}
+  Promise.all(S.nine.map(function(n){return imgFrom(n.url)})).then(function(imgs){
+    var c=document.createElement("canvas"); c.width=1080; c.height=1200;
+    var x=highQuality(c.getContext("2d"));
+    x.fillStyle="#141414"; x.fillRect(0,0,1080,1200);
+    x.fillStyle="#ffd60a"; x.fillRect(0,0,1080,108);
+    bigText(x,"颜值恶搞实验室 · 九宫格挑战",540,56,48,"#141414",null,-.01);
+    imgs.forEach(function(img,i){
+      var col=i%3,row=Math.floor(i/3);
+      x.drawImage(img,24+col*352,132+row*352,336,336);
+    });
+    download(c,"颜值恶搞实验室-九宫格-"+dateStamp()+".png");
+    S.saves++; if(S.saves>=2)unlock("saver");
+    toast("九宫格已保存，去发朋友圈吧");
+  });
+}
+
+/* ============ 事件绑定 ============ */
+/* 所有选图入口都是真 input 本体，点哪儿都能选 */
+document.querySelectorAll(".js-file").forEach(function(inp){
+  inp.addEventListener("change",function(){
+    if(this.files&&this.files[0])loadFile(this.files[0]);
+    this.value="";
+  });
+});
+var drop=$("dropZone");
+drop.addEventListener("click",function(e){
+  if(e.target.closest("label,button,input"))return;
+  $("fileInput").click();
+});
+["dragover","dragenter"].forEach(function(ev){drop.addEventListener(ev,function(e){e.preventDefault();drop.classList.add("drag")})});
+["dragleave","drop"].forEach(function(ev){drop.addEventListener(ev,function(e){e.preventDefault();drop.classList.remove("drag")})});
+drop.addEventListener("drop",function(e){
+  var f=e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0];
+  loadFile(f);
+});
+document.addEventListener("paste",function(e){
+  var items=e.clipboardData&&e.clipboardData.items;
+  if(!items)return;
+  for(var i=0;i<items.length;i++){
+    if(/^image\//.test(items[i].type)){loadFile(items[i].getAsFile());break}
+  }
+});
+$("demoBtn").addEventListener("click",function(e){
+  e.stopPropagation();
+  var demo=makeDemoFace();
+  setRaw(demo,W,W,true);
+});
+$("drawBtn").addEventListener("click",function(){draw(null)});
+$("againBtn").addEventListener("click",function(){draw(null)});
+$("dailyBtn").addEventListener("click",function(){
+  if(!S.source){needPhoto();return}
+  draw(dailyStyle);
+});
+$("lockBtn").addEventListener("click",function(){
+  S.locked=!S.locked;
+  this.classList.toggle("on",S.locked);
+  this.setAttribute("aria-pressed",S.locked);
+  this.textContent="锁定效果："+(S.locked?"开":"关");
+  toast(S.locked?(S.style?"已锁定「"+S.style.name+"」，再抽只换副元素和吐槽":"已锁定，先抽一次定效果"):"已解锁，盲盒恢复随机");
+  if(S.style)applyResult();
+});
+var rafPending=false;
+var intensityPreviewTimer=null;
+function scheduleReapply(){
+  if(rafPending)return;
+  rafPending=true;
+  requestAnimationFrame(function(){
+    rafPending=false;
+    if(S.raw)rebuildSource();
+    if(S.style)applyResult();
+  });
+}
+$("intensity").addEventListener("input",function(){
+  S.intensity=+this.value;
+  $("intensityVal").textContent=S.intensity+"%";
+  clearTimeout(intensityPreviewTimer);
+  if(S.style)intensityPreviewTimer=setTimeout(scheduleReapply,300);
+});
+$("cropZoom").addEventListener("input",function(){S.zoom=+this.value/100;scheduleReapply()});
+$("cropX").addEventListener("input",function(){S.panX=+this.value;scheduleReapply()});
+$("cropY").addEventListener("input",function(){S.panY=+this.value;scheduleReapply()});
+$("captionInput").addEventListener("input",function(){
+  S.caption=this.value.trim();
+  if(S.style){
+    if(S.caption)S.extras=S.extras.filter(function(id){return id!=="captionbar"});
+    scheduleReapply();
+  }
+});
+$("captionRandom").addEventListener("click",function(){
+  S.caption=pick(CAPTIONS);
+  $("captionInput").value=S.caption;
+  if(S.style){
+    S.extras=S.extras.filter(function(id){return id!=="captionbar"});
+    applyResult();
+  }else toast("配文已备好：「"+S.caption+"」，抽完就印上去");
+});
+$("saveBtn").addEventListener("click",saveCompare);
+$("copyBtn").addEventListener("click",copyShare);
+$("beautyBtn").addEventListener("click",beautyDuel);
+$("voteSpoof").addEventListener("click",function(){vote("spoof")});
+$("voteBeauty").addEventListener("click",function(){vote("beauty")});
+$("nineBtn").addEventListener("click",nineGrid);
+$("nineAgain").addEventListener("click",nineGrid);
+$("nineSave").addEventListener("click",saveNine);
+document.addEventListener("keydown",function(e){
+  if(e.code!=="Space"||e.repeat)return;
+  var target=e.target||{},tag=(target.tagName||"").toLowerCase();
+  if(tag==="input"||tag==="textarea"||tag==="select"||tag==="button"||tag==="label"||target.isContentEditable)return;
+  e.preventDefault();draw(null);
+});
+</script>
+</body>
+</html>
